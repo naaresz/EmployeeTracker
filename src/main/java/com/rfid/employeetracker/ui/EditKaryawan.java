@@ -1,21 +1,35 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/AWTForms/Dialog.java to edit this template
- */
 package com.rfid.employeetracker.ui;
 
-/**
- *
- * @author LenovoIdeapad
- */
+import com.mongodb.client.MongoCollection;
+import com.mongodb.client.MongoDatabase;
+import database.MongoConnection;
+import javax.swing.JOptionPane;
+import org.bson.Document;
+
 public class EditKaryawan extends java.awt.Dialog {
 
-    /**
-     * Creates new form EditKaryawan
-     */
-    public EditKaryawan(java.awt.Frame parent, boolean modal) {
+    private String namaLama;
+    
+    public EditKaryawan(java.awt.Frame parent, boolean modal, Document data) {
         super(parent, modal);
         initComponents();
+        
+        txtUid.addActionListener(e -> txtEmail.requestFocus());
+        txtEmail.addActionListener(e -> txtNoHp.requestFocus());
+        txtNoHp.addActionListener(e -> txtJabatan.requestFocus());
+        txtJabatan.addActionListener(e -> txtAlamat.requestFocus());
+        txtAlamat.addActionListener(e -> btnSimpanPerubahan.doClick());
+        
+        this.setLocationRelativeTo(null);
+        
+        namaLama = data.getString("nama");
+        
+        txtUid.setText(data.getString("uidRfid"));
+        txtNama.setText(data.getString("nama"));
+        txtEmail.setText(data.getString("email"));
+        txtNoHp.setText(data.getString("noHp"));
+        txtJabatan.setText(data.getString("jabatan"));
+        txtAlamat.setText(data.getString("alamat"));
     }
 
     /**
@@ -29,18 +43,20 @@ public class EditKaryawan extends java.awt.Dialog {
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        txtUid = new javax.swing.JTextField();
         jLabel4 = new javax.swing.JLabel();
-        jTextField3 = new javax.swing.JTextField();
+        txtEmail = new javax.swing.JTextField();
         jLabel5 = new javax.swing.JLabel();
-        jTextField4 = new javax.swing.JTextField();
+        txtNoHp = new javax.swing.JTextField();
         jLabel6 = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
-        jTextField6 = new javax.swing.JTextField();
-        jTextField5 = new javax.swing.JTextField();
-        jButton1 = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
+        txtAlamat = new javax.swing.JTextField();
+        txtJabatan = new javax.swing.JTextField();
+        btnSimpanPerubahan = new javax.swing.JButton();
+        btnBatal = new javax.swing.JButton();
         jSeparator1 = new javax.swing.JSeparator();
+        jLabel3 = new javax.swing.JLabel();
+        txtNama = new javax.swing.JTextField();
 
         addWindowListener(new java.awt.event.WindowAdapter() {
             public void windowClosing(java.awt.event.WindowEvent evt) {
@@ -54,7 +70,7 @@ public class EditKaryawan extends java.awt.Dialog {
         jLabel1.setText("Edit Data Karyawan");
 
         jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        jLabel2.setText("Nama Karyawan");
+        jLabel2.setText("UID");
 
         jLabel4.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         jLabel4.setText("Email");
@@ -66,17 +82,30 @@ public class EditKaryawan extends java.awt.Dialog {
         jLabel6.setText("Jabatan");
 
         jLabel7.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        jLabel7.setText("Status");
+        jLabel7.setText("Alamat");
 
-        jButton1.setBackground(new java.awt.Color(47, 47, 228));
-        jButton1.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        jButton1.setText("Simpan Perubahan");
+        btnSimpanPerubahan.setBackground(new java.awt.Color(47, 47, 228));
+        btnSimpanPerubahan.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        btnSimpanPerubahan.setText("Simpan Perubahan");
+        btnSimpanPerubahan.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSimpanPerubahanActionPerformed(evt);
+            }
+        });
 
-        jButton2.setBackground(new java.awt.Color(204, 204, 204));
-        jButton2.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        jButton2.setText("Batal");
+        btnBatal.setBackground(new java.awt.Color(204, 204, 204));
+        btnBatal.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        btnBatal.setText("Batal");
+        btnBatal.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnBatalActionPerformed(evt);
+            }
+        });
 
         jSeparator1.setBackground(new java.awt.Color(204, 204, 204));
+
+        jLabel3.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel3.setText("Nama Karyawan");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -91,20 +120,22 @@ public class EditKaryawan extends java.awt.Dialog {
                         .addGap(23, 23, 23)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                             .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addComponent(jButton2)
+                                .addComponent(btnBatal)
                                 .addGap(18, 18, 18)
-                                .addComponent(jButton1))
+                                .addComponent(btnSimpanPerubahan))
                             .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                                 .addComponent(jLabel7)
                                 .addComponent(jLabel6)
                                 .addComponent(jLabel5)
                                 .addComponent(jLabel2)
-                                .addComponent(jTextField1)
+                                .addComponent(txtUid)
                                 .addComponent(jLabel4)
-                                .addComponent(jTextField3)
-                                .addComponent(jTextField4)
-                                .addComponent(jTextField5)
-                                .addComponent(jTextField6, javax.swing.GroupLayout.PREFERRED_SIZE, 278, javax.swing.GroupLayout.PREFERRED_SIZE)))))
+                                .addComponent(txtEmail)
+                                .addComponent(txtNoHp)
+                                .addComponent(txtJabatan)
+                                .addComponent(txtAlamat, javax.swing.GroupLayout.PREFERRED_SIZE, 278, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(jLabel3)
+                                .addComponent(txtNama)))))
                 .addContainerGap(34, Short.MAX_VALUE))
             .addComponent(jSeparator1)
         );
@@ -118,27 +149,31 @@ public class EditKaryawan extends java.awt.Dialog {
                 .addGap(9, 9, 9)
                 .addComponent(jLabel2)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtUid, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(9, 9, 9)
+                .addComponent(jLabel3)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(txtNama, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel4)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtEmail, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel5)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtNoHp, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel6)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField5, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtJabatan, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel7)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField6, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 33, Short.MAX_VALUE)
+                .addComponent(txtAlamat, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jButton1)
-                    .addComponent(jButton2))
+                    .addComponent(btnSimpanPerubahan)
+                    .addComponent(btnBatal))
                 .addContainerGap())
         );
 
@@ -164,39 +199,72 @@ public class EditKaryawan extends java.awt.Dialog {
         dispose();
     }//GEN-LAST:event_closeDialog
 
+    private void btnSimpanPerubahanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanPerubahanActionPerformed
+        // TODO add your handling code here:
+        
+        if (txtUid.getText().isEmpty()||
+            txtEmail.getText().isEmpty()||
+            txtNoHp.getText().isEmpty()||
+            txtJabatan.getText().isEmpty()||
+            txtAlamat.getText().isEmpty()){
+            
+            JOptionPane.showMessageDialog(this, "Semua data harus diisi!");
+            return;
+        }
+        
+        MongoDatabase db = MongoConnection.getDatabase();
+        MongoCollection<Document> collection = db.getCollection("karyawan");
+        
+        Document update = new Document("$set",
+                new Document("uidRfid", txtUid.getText())
+                .append("nama", txtNama.getText())
+                .append("email", txtEmail.getText())
+                .append("noHp", txtNoHp.getText())
+                .append("jabatan", txtJabatan.getText())
+                .append("alamat", txtAlamat.getText())
+        
+        );
+        
+        collection.updateOne(new Document("nama", namaLama), update);
+        
+        JOptionPane.showMessageDialog(this, "Data berhasil diupdate!");
+        
+        if (DataKaryawan.instance != null){
+            DataKaryawan.instance.loadDataKaryawan();
+        }
+        
+        this.dispose();
+    }//GEN-LAST:event_btnSimpanPerubahanActionPerformed
+
+    private void btnBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalActionPerformed
+        // TODO add your handling code here:
+        setVisible(false);
+        dispose();
+    }//GEN-LAST:event_btnBatalActionPerformed
+
     /**
      * @param args the command line arguments
      */
-    public static void main(String args[]) {
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                EditKaryawan dialog = new EditKaryawan(new java.awt.Frame(), true);
-                dialog.addWindowListener(new java.awt.event.WindowAdapter() {
-                    public void windowClosing(java.awt.event.WindowEvent e) {
-                        System.exit(0);
-                    }
-                });
-                dialog.setVisible(true);
-            }
-        });
-    }
+    
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
+    private javax.swing.JButton btnBatal;
+    private javax.swing.JButton btnSimpanPerubahan;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JSeparator jSeparator1;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField3;
-    private javax.swing.JTextField jTextField4;
-    private javax.swing.JTextField jTextField5;
-    private javax.swing.JTextField jTextField6;
+    private javax.swing.JTextField txtAlamat;
+    private javax.swing.JTextField txtEmail;
+    private javax.swing.JTextField txtJabatan;
+    private javax.swing.JTextField txtNama;
+    private javax.swing.JTextField txtNoHp;
+    private javax.swing.JTextField txtUid;
     // End of variables declaration//GEN-END:variables
 }

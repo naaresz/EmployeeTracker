@@ -1,21 +1,53 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/AWTForms/Dialog.java to edit this template
- */
 package com.rfid.employeetracker.ui;
 
-/**
- *
- * @author LenovoIdeapad
- */
-public class EditAbsensi extends java.awt.Dialog {
+import com.mongodb.client.MongoCollection;
+import com.mongodb.client.MongoDatabase;
+import database.MongoConnection;
+import javax.swing.JOptionPane;
+import org.bson.Document;
+import java.time.*;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
-    /**
-     * Creates new form EditAbsensi
-     */
-    public EditAbsensi(java.awt.Frame parent, boolean modal) {
+public class EditAbsensi extends java.awt.Dialog {
+    private String uidLama;
+    private String namaLama;
+    private String tanggalLama;
+    
+    public EditAbsensi(java.awt.Frame parent, boolean modal, Document data) {
         super(parent, modal);
         initComponents();
+        
+         
+        uidLama = data.getString("uidRfid");
+        namaLama = data.getString("nama");
+        tanggalLama = data.getString("tanggal");
+        
+        txtUid.setText(data.getString("uidRfid"));
+        txtNama.setText(data.getString("nama"));
+        txtTanggal.setText(data.getString("tanggal"));
+        
+        SimpleDateFormat formatTanggal = new SimpleDateFormat("yyyy-MM-dd");
+        SimpleDateFormat formatJam = new SimpleDateFormat("HH.mm");
+        
+        Date masuk = data.getDate("waktuMasuk");
+        Date keluar = data.getDate("waktuKeluar");
+        
+        if (masuk != null){
+            txtTanggal.setText(formatTanggal.format(masuk));
+            txtJamMasuk.setText(formatJam.format(masuk));
+        }
+        
+        if (keluar != null){
+            txtJamKeluar.setText(formatJam.format(keluar));
+            txtJamMasuk.setText(formatJam.format(masuk));
+        }
+        
+        if(keluar != null){
+            txtJamKeluar.setText(formatJam.format(keluar));
+        }
+        
+        txtStatus.setText(data.getString("status"));
     }
 
     /**
@@ -28,19 +60,21 @@ public class EditAbsensi extends java.awt.Dialog {
 
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        txtUid = new javax.swing.JTextField();
         jLabel2 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
-        jTextField3 = new javax.swing.JTextField();
+        txtTanggal = new javax.swing.JTextField();
         jLabel5 = new javax.swing.JLabel();
-        jTextField4 = new javax.swing.JTextField();
+        txtJamMasuk = new javax.swing.JTextField();
         jLabel6 = new javax.swing.JLabel();
-        jTextField5 = new javax.swing.JTextField();
+        txtJamKeluar = new javax.swing.JTextField();
         jLabel7 = new javax.swing.JLabel();
-        jTextField6 = new javax.swing.JTextField();
+        txtStatus = new javax.swing.JTextField();
         jSeparator2 = new javax.swing.JSeparator();
-        jButton2 = new javax.swing.JButton();
+        btnSimpanPerubahan = new javax.swing.JButton();
         jButton1 = new javax.swing.JButton();
+        jLabel3 = new javax.swing.JLabel();
+        txtNama = new javax.swing.JTextField();
 
         addWindowListener(new java.awt.event.WindowAdapter() {
             public void windowClosing(java.awt.event.WindowEvent evt) {
@@ -54,7 +88,7 @@ public class EditAbsensi extends java.awt.Dialog {
         jLabel1.setText("Edit Absensi Karyawan");
 
         jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        jLabel2.setText("Nama Karyawan");
+        jLabel2.setText("UID");
 
         jLabel4.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         jLabel4.setText("Tanggal");
@@ -70,9 +104,14 @@ public class EditAbsensi extends java.awt.Dialog {
 
         jSeparator2.setBackground(new java.awt.Color(204, 204, 204));
 
-        jButton2.setBackground(new java.awt.Color(47, 47, 228));
-        jButton2.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        jButton2.setText("Simpan Perubahan");
+        btnSimpanPerubahan.setBackground(new java.awt.Color(47, 47, 228));
+        btnSimpanPerubahan.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        btnSimpanPerubahan.setText("Simpan Perubahan");
+        btnSimpanPerubahan.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSimpanPerubahanActionPerformed(evt);
+            }
+        });
 
         jButton1.setBackground(new java.awt.Color(204, 204, 204));
         jButton1.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
@@ -82,6 +121,9 @@ public class EditAbsensi extends java.awt.Dialog {
                 jButton1ActionPerformed(evt);
             }
         });
+
+        jLabel3.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel3.setText("Nama Karyawan");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -97,18 +139,20 @@ public class EditAbsensi extends java.awt.Dialog {
                             .addGroup(jPanel1Layout.createSequentialGroup()
                                 .addComponent(jButton1)
                                 .addGap(18, 18, 18)
-                                .addComponent(jButton2))
+                                .addComponent(btnSimpanPerubahan))
                             .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                                 .addComponent(jLabel7)
                                 .addComponent(jLabel6)
                                 .addComponent(jLabel5)
                                 .addComponent(jLabel2)
-                                .addComponent(jTextField1)
+                                .addComponent(txtUid)
                                 .addComponent(jLabel4)
-                                .addComponent(jTextField3)
-                                .addComponent(jTextField4)
-                                .addComponent(jTextField5)
-                                .addComponent(jTextField6, javax.swing.GroupLayout.PREFERRED_SIZE, 278, javax.swing.GroupLayout.PREFERRED_SIZE)))))
+                                .addComponent(txtTanggal)
+                                .addComponent(txtJamMasuk)
+                                .addComponent(txtJamKeluar)
+                                .addComponent(txtStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 278, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(jLabel3)
+                                .addComponent(txtNama)))))
                 .addContainerGap(33, Short.MAX_VALUE))
             .addComponent(jSeparator2, javax.swing.GroupLayout.Alignment.TRAILING)
         );
@@ -122,26 +166,30 @@ public class EditAbsensi extends java.awt.Dialog {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jLabel2)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtUid, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jLabel3)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(txtNama, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel4)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtTanggal, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel5)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtJamMasuk, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel6)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField5, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtJamKeluar, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel7)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField6, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 38, Short.MAX_VALUE)
+                .addComponent(txtStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jButton2)
+                    .addComponent(btnSimpanPerubahan)
                     .addComponent(jButton1))
                 .addContainerGap())
         );
@@ -172,39 +220,79 @@ public class EditAbsensi extends java.awt.Dialog {
         // TODO add your handling code here:
     }//GEN-LAST:event_jButton1ActionPerformed
 
+    private void btnSimpanPerubahanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanPerubahanActionPerformed
+        // TODO add your handling code here:
+        if (txtUid.getText().isEmpty()||
+            txtNama.getText().isEmpty() ||
+            txtTanggal.getText().isEmpty()||
+            txtJamMasuk.getText().isEmpty()||
+            txtJamKeluar.getText().isEmpty()||
+            txtStatus.getText().isEmpty()){
+            
+            JOptionPane.showMessageDialog(this, "Semua data harus diisi!");
+            return;
+        }
+        
+        MongoDatabase db = MongoConnection.getDatabase();
+        MongoCollection<Document> collection = db.getCollection("log_absensi");
+        
+        String tanggalStr = txtTanggal.getText();
+        String jamMasukStr = txtJamMasuk.getText().replace(".", ":");
+        String jamKeluarStr = txtJamKeluar.getText().replace(".", ":");
+
+        LocalDate tanggal = LocalDate.parse(tanggalStr);
+        LocalTime jamMasuk = LocalTime.parse(jamMasukStr);
+        LocalTime jamKeluar = LocalTime.parse(jamKeluarStr);
+
+        LocalDateTime masuk = LocalDateTime.of(tanggal, jamMasuk);
+        LocalDateTime keluar = LocalDateTime.of(tanggal, jamKeluar);
+
+        Date waktuMasuk = Date.from(masuk.atZone(ZoneId.systemDefault()).toInstant());
+        Date waktuKeluar = Date.from(keluar.atZone(ZoneId.systemDefault()).toInstant());
+
+        Document update = new Document("$set",
+            new Document("nama", txtUid.getText())
+            .append("uidRfid", txtUid.getText())
+            .append("tanggal", tanggalStr)
+            .append("waktuMasuk", waktuMasuk)
+            .append("waktuKeluar", waktuKeluar)
+            .append("status", txtStatus.getText())
+        );
+
+        collection.updateOne(new Document("uidRfid", uidLama), update);
+        
+        JOptionPane.showMessageDialog(this, "Data berhasil diupdate!");
+        
+        if (DataAbsensi.instance != null){
+            DataAbsensi.instance.loadDataAbsensi();
+        }
+        
+        this.dispose();
+    }//GEN-LAST:event_btnSimpanPerubahanActionPerformed
+
     /**
      * @param args the command line arguments
      */
-    public static void main(String args[]) {
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                EditAbsensi dialog = new EditAbsensi(new java.awt.Frame(), true);
-                dialog.addWindowListener(new java.awt.event.WindowAdapter() {
-                    public void windowClosing(java.awt.event.WindowEvent e) {
-                        System.exit(0);
-                    }
-                });
-                dialog.setVisible(true);
-            }
-        });
-    }
+    
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnSimpanPerubahan;
     private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JSeparator jSeparator2;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField3;
-    private javax.swing.JTextField jTextField4;
-    private javax.swing.JTextField jTextField5;
-    private javax.swing.JTextField jTextField6;
+    private javax.swing.JTextField txtJamKeluar;
+    private javax.swing.JTextField txtJamMasuk;
+    private javax.swing.JTextField txtNama;
+    private javax.swing.JTextField txtStatus;
+    private javax.swing.JTextField txtTanggal;
+    private javax.swing.JTextField txtUid;
     // End of variables declaration//GEN-END:variables
 }

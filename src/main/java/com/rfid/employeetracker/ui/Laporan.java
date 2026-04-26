@@ -1,21 +1,88 @@
 package com.rfid.employeetracker.ui;
 
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
+import com.mongodb.client.MongoCollection;
+import com.mongodb.client.MongoDatabase;
+import database.MongoConnection;
+import org.bson.Document;
+import java.util.Date;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 
-/**
- *
- * @author LenovoIdeapad
- */
 public class Laporan extends javax.swing.JFrame {
 
-    /**
-     * Creates new form Laporan
-     */
     public Laporan() {
         initComponents();
+        tabelKelolaLaporan.setDefaultEditor(Object.class, null);
+        
+        this.setLocationRelativeTo(null);
+        loadDataLaporan();
+    }
+    
+    public void loadDataLaporan(){
+        MongoDatabase db = MongoConnection.getDatabase();
+    
+        MongoCollection<Document> karyawanCollection = db.getCollection("karyawan");
+        MongoCollection<Document> logCollection = db.getCollection("log_absensi");
+    
+        DefaultTableModel model = (DefaultTableModel) tabelKelolaLaporan.getModel();
+        model.setRowCount(0);
+    
+        Map<String, Object[]> dataMap = new HashMap<>();
+
+        for (Document log : logCollection.find()){
+            String uid = log.getString("uidRfid");
+            String nama = log.getString("nama");
+
+            dataMap.putIfAbsent(uid, new Object[]{nama, 0, 0, 0L});
+
+            Object[] data = dataMap.get(uid);
+
+            String status = log.getString("status");
+
+            if ("Hadir".equalsIgnoreCase(status)){
+                data[1] = (int)data[1] + 1;
+
+                Date masukDate = log.getDate("waktuMasuk");
+                Date keluarDate = log.getDate("waktuKeluar");
+
+                if (masukDate != null && keluarDate != null){
+                    LocalDateTime masuk = masukDate.toInstant()
+                            .atZone(ZoneId.systemDefault())
+                            .toLocalDateTime();
+
+                    LocalDateTime keluar = keluarDate.toInstant()
+                            .atZone(ZoneId.systemDefault())
+                            .toLocalDateTime();
+
+                    long jam = Duration.between(masuk, keluar).toHours();
+                    data[3] = (long)data[3] + jam;
+                }
+
+            } else if ("Izin".equalsIgnoreCase(status)){
+                data[2] = (int)data[2] + 1;
+            }
+        }
+
+        int no = 1;
+
+        for (Map.Entry<String, Object[]> entry : dataMap.entrySet()){
+            String uid = entry.getKey();
+            Object[] d = entry.getValue();
+
+            model.addRow(new Object[]{
+                uid,
+                d[0], // nama
+                d[1], // hadir
+                d[2], // izin
+                d[3] + " jam"
+            });
+        }
+    
     }
 
     /**
@@ -28,79 +95,110 @@ public class Laporan extends javax.swing.JFrame {
     private void initComponents() {
 
         jPanel1 = new javax.swing.JPanel();
-        jPanel2 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
-        jLabel3 = new javax.swing.JLabel();
-        jLabel4 = new javax.swing.JLabel();
-        jLabel5 = new javax.swing.JLabel();
-        jLabel6 = new javax.swing.JLabel();
+        jPanel4 = new javax.swing.JPanel();
+        pageDashboard = new javax.swing.JLabel();
+        dataKaryawan = new javax.swing.JLabel();
+        dataAbsensi = new javax.swing.JLabel();
+        laporan = new javax.swing.JLabel();
+        pengajuanIzin = new javax.swing.JLabel();
+        profileAdmin = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
         jLabel7 = new javax.swing.JLabel();
         jLabel8 = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        tabelKelolaLaporan = new javax.swing.JTable();
+        btnLihatDetailAbsensi = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
 
-        jPanel2.setBackground(new java.awt.Color(47, 47, 228));
+        jPanel4.setBackground(new java.awt.Color(47, 47, 228));
 
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel1.setText("Dashboard");
+        pageDashboard.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        pageDashboard.setForeground(new java.awt.Color(255, 255, 255));
+        pageDashboard.setText("Dashboard");
+        pageDashboard.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                pageDashboardMouseClicked(evt);
+            }
+        });
 
-        jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        jLabel2.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel2.setText("Data Karyawan");
+        dataKaryawan.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        dataKaryawan.setForeground(new java.awt.Color(255, 255, 255));
+        dataKaryawan.setText("Data Karyawan");
+        dataKaryawan.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                dataKaryawanMouseClicked(evt);
+            }
+        });
 
-        jLabel3.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        jLabel3.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel3.setText("Data Absensi");
+        dataAbsensi.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        dataAbsensi.setForeground(new java.awt.Color(255, 255, 255));
+        dataAbsensi.setText("Data Absensi");
+        dataAbsensi.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                dataAbsensiMouseClicked(evt);
+            }
+        });
 
-        jLabel4.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        jLabel4.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel4.setText("Laporan");
+        laporan.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        laporan.setForeground(new java.awt.Color(255, 255, 255));
+        laporan.setText("Laporan");
+        laporan.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                laporanMouseClicked(evt);
+            }
+        });
 
-        jLabel5.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        jLabel5.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel5.setText("Scan Screen");
+        pengajuanIzin.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        pengajuanIzin.setForeground(new java.awt.Color(255, 255, 255));
+        pengajuanIzin.setText("Pengajuan Izin");
+        pengajuanIzin.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                pengajuanIzinMouseClicked(evt);
+            }
+        });
 
-        jLabel6.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        jLabel6.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel6.setText("Profile");
+        profileAdmin.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        profileAdmin.setForeground(new java.awt.Color(255, 255, 255));
+        profileAdmin.setText("Profile");
+        profileAdmin.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                profileAdminMouseClicked(evt);
+            }
+        });
 
-        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
-        jPanel2.setLayout(jPanel2Layout);
-        jPanel2Layout.setHorizontalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
+        javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
+        jPanel4.setLayout(jPanel4Layout);
+        jPanel4Layout.setHorizontalGroup(
+            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel4Layout.createSequentialGroup()
                 .addContainerGap(18, Short.MAX_VALUE)
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel2, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel3, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel4, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel5, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel6, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(pageDashboard, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(dataKaryawan, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(dataAbsensi, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(laporan, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(pengajuanIzin, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(profileAdmin, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap())
         );
-        jPanel2Layout.setVerticalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel2Layout.createSequentialGroup()
+        jPanel4Layout.setVerticalGroup(
+            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel4Layout.createSequentialGroup()
                 .addGap(86, 86, 86)
-                .addComponent(jLabel1)
+                .addComponent(pageDashboard)
                 .addGap(20, 20, 20)
-                .addComponent(jLabel2)
+                .addComponent(dataKaryawan)
                 .addGap(26, 26, 26)
-                .addComponent(jLabel3)
+                .addComponent(dataAbsensi)
                 .addGap(26, 26, 26)
-                .addComponent(jLabel4)
+                .addComponent(laporan)
                 .addGap(28, 28, 28)
-                .addComponent(jLabel5)
+                .addComponent(pengajuanIzin)
                 .addGap(26, 26, 26)
-                .addComponent(jLabel6)
+                .addComponent(profileAdmin)
                 .addGap(0, 0, Short.MAX_VALUE))
         );
 
@@ -130,7 +228,7 @@ public class Laporan extends javax.swing.JFrame {
         jLabel8.setFont(new java.awt.Font("Segoe UI", 1, 28)); // NOI18N
         jLabel8.setText("Kelola Laporan");
 
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        tabelKelolaLaporan.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null},
                 {null, null, null, null, null},
@@ -138,37 +236,54 @@ public class Laporan extends javax.swing.JFrame {
                 {null, null, null, null, null}
             },
             new String [] {
-                "No", "Nama Karyawan", "Total Hadir", "Total Terlambat", "Total Jam Kerja"
+                "No", "Nama Karyawan", "Total Hadir", "Total Izin", "Total Jam Kerja"
             }
         ));
-        jScrollPane1.setViewportView(jTable1);
+        tabelKelolaLaporan.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tabelKelolaLaporanMouseClicked(evt);
+            }
+        });
+        jScrollPane1.setViewportView(tabelKelolaLaporan);
+
+        btnLihatDetailAbsensi.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnLihatDetailAbsensi.setText("Lihat Detail");
+        btnLihatDetailAbsensi.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnLihatDetailAbsensiActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
-                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(36, 36, 36)
-                        .addComponent(jLabel8)
-                        .addGap(0, 0, Short.MAX_VALUE))
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 836, Short.MAX_VALUE)
-                        .addContainerGap())))
+                        .addContainerGap())
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(36, 36, 36)
+                        .addComponent(jLabel8)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnLihatDetailAbsensi)
+                        .addGap(76, 76, 76))))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(jPanel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addComponent(jLabel8)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel8)
+                    .addComponent(btnLihatDetailAbsensi))
                 .addGap(18, 18, 18)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 0, Short.MAX_VALUE))
@@ -187,6 +302,66 @@ public class Laporan extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void tabelKelolaLaporanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tabelKelolaLaporanMouseClicked
+        // TODO add your handling code here:
+    }//GEN-LAST:event_tabelKelolaLaporanMouseClicked
+
+    private void btnLihatDetailAbsensiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLihatDetailAbsensiActionPerformed
+        // TODO add your handling code here:
+        int selectedRow = tabelKelolaLaporan.getSelectedRow();
+        
+        if (selectedRow == -1){
+            JOptionPane.showMessageDialog(this,
+                "Pilih data karyawan terlebih dahulu!",
+                "Peringatan",
+                JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
+        String uid = tabelKelolaLaporan.getValueAt(selectedRow, 0).toString();
+        String nama = tabelKelolaLaporan.getValueAt(selectedRow, 1).toString();
+        
+        HistoryAbsensiKaryawan dialog = new HistoryAbsensiKaryawan(uid, nama);
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+    }//GEN-LAST:event_btnLihatDetailAbsensiActionPerformed
+
+    private void pageDashboardMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_pageDashboardMouseClicked
+        // TODO add your handling code here:
+        new DashboardAdmin().setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_pageDashboardMouseClicked
+
+    private void dataKaryawanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_dataKaryawanMouseClicked
+        // TODO add your handling code here:
+        new DataKaryawan().setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_dataKaryawanMouseClicked
+
+    private void dataAbsensiMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_dataAbsensiMouseClicked
+        // TODO add your handling code here:
+        new DataAbsensi().setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_dataAbsensiMouseClicked
+
+    private void laporanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_laporanMouseClicked
+        // TODO add your handling code here:
+        new Laporan().setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_laporanMouseClicked
+
+    private void pengajuanIzinMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_pengajuanIzinMouseClicked
+        // TODO add your handling code here:
+        new PengajuanIzin().setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_pengajuanIzinMouseClicked
+
+    private void profileAdminMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_profileAdminMouseClicked
+        // TODO add your handling code here:
+        new ProfileAdmin().setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_profileAdminMouseClicked
 
     /**
      * @param args the command line arguments
@@ -224,18 +399,26 @@ public class Laporan extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
+    private javax.swing.JButton btnLihatDetailAbsensi;
+    private javax.swing.JLabel dataAbsensi;
+    private javax.swing.JLabel dataKaryawan;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
+    private javax.swing.JPanel jPanel4;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
+    private javax.swing.JLabel laporan;
+    private javax.swing.JLabel pageDashboard;
+    private javax.swing.JLabel pageDashboardAdmin;
+    private javax.swing.JLabel pageDataAbsensi;
+    private javax.swing.JLabel pageDataKaryawan;
+    private javax.swing.JLabel pageLaporan;
+    private javax.swing.JLabel pagePengajuanIzin;
+    private javax.swing.JLabel pageProfileAdmin;
+    private javax.swing.JLabel pengajuanIzin;
+    private javax.swing.JLabel profileAdmin;
+    private javax.swing.JTable tabelKelolaLaporan;
     // End of variables declaration//GEN-END:variables
 }

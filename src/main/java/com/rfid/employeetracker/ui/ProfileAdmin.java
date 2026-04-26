@@ -1,20 +1,35 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
 package com.rfid.employeetracker.ui;
 
-/**
- *
- * @author LenovoIdeapad
- */
-public class ProfileAdmin extends javax.swing.JFrame {
+import com.mongodb.client.MongoCollection;
+import com.mongodb.client.MongoDatabase;
+import database.MongoConnection;
+import org.bson.Document;
 
-    /**
-     * Creates new form ProfileAdmin
-     */
+public class ProfileAdmin extends javax.swing.JFrame {
+    public static ProfileAdmin instance;
+
     public ProfileAdmin() {
         initComponents();
+        this.setLocationRelativeTo(null);
+        
+        instance = this;
+        
+        loadProfileAdmin();
+    }
+    
+    public void loadProfileAdmin(){
+        MongoDatabase db = MongoConnection.getDatabase();
+        MongoCollection<Document> collection = db.getCollection("karyawan");
+        
+        Document karyawan = collection.find().first();
+        
+        if (karyawan != null){
+            lblNama.setText(karyawan.getString("nama"));
+            lblEmail.setText(karyawan.getString("email"));
+            lblNoHp.setText(karyawan.getString("noHp"));
+            lblJabatan.setText(karyawan.getString("jabatan"));
+            lblAlamat.setText(karyawan.getString("alamat"));
+        }
     }
 
     /**
@@ -28,12 +43,12 @@ public class ProfileAdmin extends javax.swing.JFrame {
 
         jPanel1 = new javax.swing.JPanel();
         jPanel3 = new javax.swing.JPanel();
-        jLabel7 = new javax.swing.JLabel();
-        jLabel8 = new javax.swing.JLabel();
-        jLabel9 = new javax.swing.JLabel();
-        jLabel10 = new javax.swing.JLabel();
-        jLabel11 = new javax.swing.JLabel();
-        jLabel12 = new javax.swing.JLabel();
+        pageDashboard = new javax.swing.JLabel();
+        pageDataKaryawan = new javax.swing.JLabel();
+        pageDataAbsensi = new javax.swing.JLabel();
+        pageLaporan = new javax.swing.JLabel();
+        pagePengajuanIzin = new javax.swing.JLabel();
+        pageProfileAdmin = new javax.swing.JLabel();
         jPanel2 = new javax.swing.JPanel();
         jLabel13 = new javax.swing.JLabel();
         jLabel14 = new javax.swing.JLabel();
@@ -41,15 +56,16 @@ public class ProfileAdmin extends javax.swing.JFrame {
         jPanel5 = new javax.swing.JPanel();
         jLabel15 = new javax.swing.JLabel();
         jLabel16 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
-        jTextField3 = new javax.swing.JTextField();
         jLabel17 = new javax.swing.JLabel();
-        jTextField6 = new javax.swing.JTextField();
         jLabel18 = new javax.swing.JLabel();
-        jTextField7 = new javax.swing.JTextField();
         jLabel19 = new javax.swing.JLabel();
-        jTextField8 = new javax.swing.JTextField();
         jLabel20 = new javax.swing.JLabel();
+        lblNama = new javax.swing.JLabel();
+        lblEmail = new javax.swing.JLabel();
+        lblJabatan = new javax.swing.JLabel();
+        lblAlamat = new javax.swing.JLabel();
+        btnEdit = new javax.swing.JButton();
+        lblNoHp = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -57,29 +73,59 @@ public class ProfileAdmin extends javax.swing.JFrame {
 
         jPanel3.setBackground(new java.awt.Color(47, 47, 228));
 
-        jLabel7.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        jLabel7.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel7.setText("Dashboard");
+        pageDashboard.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        pageDashboard.setForeground(new java.awt.Color(255, 255, 255));
+        pageDashboard.setText("Dashboard");
+        pageDashboard.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                pageDashboardMouseClicked(evt);
+            }
+        });
 
-        jLabel8.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        jLabel8.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel8.setText("Data Karyawan");
+        pageDataKaryawan.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        pageDataKaryawan.setForeground(new java.awt.Color(255, 255, 255));
+        pageDataKaryawan.setText("Data Karyawan");
+        pageDataKaryawan.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                pageDataKaryawanMouseClicked(evt);
+            }
+        });
 
-        jLabel9.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        jLabel9.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel9.setText("Data Absensi");
+        pageDataAbsensi.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        pageDataAbsensi.setForeground(new java.awt.Color(255, 255, 255));
+        pageDataAbsensi.setText("Data Absensi");
+        pageDataAbsensi.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                pageDataAbsensiMouseClicked(evt);
+            }
+        });
 
-        jLabel10.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        jLabel10.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel10.setText("Laporan");
+        pageLaporan.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        pageLaporan.setForeground(new java.awt.Color(255, 255, 255));
+        pageLaporan.setText("Laporan");
+        pageLaporan.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                pageLaporanMouseClicked(evt);
+            }
+        });
 
-        jLabel11.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        jLabel11.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel11.setText("Pengajuan Izin");
+        pagePengajuanIzin.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        pagePengajuanIzin.setForeground(new java.awt.Color(255, 255, 255));
+        pagePengajuanIzin.setText("Pengajuan Izin");
+        pagePengajuanIzin.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                pagePengajuanIzinMouseClicked(evt);
+            }
+        });
 
-        jLabel12.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        jLabel12.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel12.setText("Profile");
+        pageProfileAdmin.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        pageProfileAdmin.setForeground(new java.awt.Color(255, 255, 255));
+        pageProfileAdmin.setText("Profile");
+        pageProfileAdmin.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                pageProfileAdminMouseClicked(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
@@ -88,29 +134,29 @@ public class ProfileAdmin extends javax.swing.JFrame {
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
                 .addContainerGap(18, Short.MAX_VALUE)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel7, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel8, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel9, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel10, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel11, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel12, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(pageDashboard, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(pageDataKaryawan, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(pageDataAbsensi, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(pageLaporan, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(pagePengajuanIzin, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(pageProfileAdmin, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap())
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addGap(86, 86, 86)
-                .addComponent(jLabel7)
+                .addComponent(pageDashboard)
                 .addGap(20, 20, 20)
-                .addComponent(jLabel8)
+                .addComponent(pageDataKaryawan)
                 .addGap(26, 26, 26)
-                .addComponent(jLabel9)
+                .addComponent(pageDataAbsensi)
                 .addGap(26, 26, 26)
-                .addComponent(jLabel10)
+                .addComponent(pageLaporan)
                 .addGap(28, 28, 28)
-                .addComponent(jLabel11)
+                .addComponent(pagePengajuanIzin)
                 .addGap(26, 26, 26)
-                .addComponent(jLabel12)
+                .addComponent(pageProfileAdmin)
                 .addGap(0, 0, Short.MAX_VALUE))
         );
 
@@ -163,37 +209,40 @@ public class ProfileAdmin extends javax.swing.JFrame {
         jLabel16.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         jLabel16.setText("Nama");
 
-        jTextField1.setText("Dadang");
-        jTextField1.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jTextField1ActionPerformed(evt);
-            }
-        });
-
-        jTextField3.setText("dadang@gmail.com");
-
         jLabel17.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         jLabel17.setText("Email");
-
-        jTextField6.setText("08889987654");
 
         jLabel18.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         jLabel18.setText("No.Hp");
 
-        jTextField7.setText("Admin");
-
         jLabel19.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         jLabel19.setText("Jabatan");
 
-        jTextField8.setText("Bandung");
-        jTextField8.addActionListener(new java.awt.event.ActionListener() {
+        jLabel20.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        jLabel20.setText("Alamat");
+
+        lblNama.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        lblNama.setText("Dadang");
+
+        lblEmail.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        lblEmail.setText("dadang@gmail.com");
+
+        lblJabatan.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        lblJabatan.setText("Admin");
+
+        lblAlamat.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        lblAlamat.setText("Bandung");
+
+        btnEdit.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnEdit.setText("Edit Profile");
+        btnEdit.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jTextField8ActionPerformed(evt);
+                btnEditActionPerformed(evt);
             }
         });
 
-        jLabel20.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        jLabel20.setText("Alamat");
+        lblNoHp.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        lblNoHp.setText("08976790004");
 
         javax.swing.GroupLayout jPanel5Layout = new javax.swing.GroupLayout(jPanel5);
         jPanel5.setLayout(jPanel5Layout);
@@ -202,7 +251,10 @@ public class ProfileAdmin extends javax.swing.JFrame {
             .addGroup(jPanel5Layout.createSequentialGroup()
                 .addGap(20, 20, 20)
                 .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel15)
+                    .addGroup(jPanel5Layout.createSequentialGroup()
+                        .addComponent(jLabel15)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 357, Short.MAX_VALUE)
+                        .addComponent(btnEdit))
                     .addGroup(jPanel5Layout.createSequentialGroup()
                         .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel16)
@@ -212,39 +264,41 @@ public class ProfileAdmin extends javax.swing.JFrame {
                             .addComponent(jLabel20))
                         .addGap(86, 86, 86)
                         .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jTextField6, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jTextField7, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jTextField8, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                .addContainerGap(184, Short.MAX_VALUE))
+                            .addComponent(lblNama, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblEmail, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblJabatan, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblAlamat, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblNoHp, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                .addContainerGap())
         );
         jPanel5Layout.setVerticalGroup(
             jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel5Layout.createSequentialGroup()
                 .addGap(20, 20, 20)
-                .addComponent(jLabel15)
-                .addGap(35, 35, 35)
                 .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel15)
+                    .addComponent(btnEdit))
+                .addGap(30, 30, 30)
+                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel16)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(lblNama, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(23, 23, 23)
+                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel17)
+                    .addComponent(lblEmail, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
-                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel17))
+                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel18)
+                    .addComponent(lblNoHp, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
-                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(jTextField6, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel18))
+                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel19)
+                    .addComponent(lblJabatan, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
-                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(jTextField7, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel19))
-                .addGap(18, 18, 18)
-                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(jTextField8, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel20))
-                .addContainerGap(32, Short.MAX_VALUE))
+                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel20)
+                    .addComponent(lblAlamat, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(42, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
@@ -294,13 +348,55 @@ public class ProfileAdmin extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
+    private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField1ActionPerformed
+        MongoDatabase db = MongoConnection.getDatabase();
+        MongoCollection<Document> collection = db.getCollection("karyawan");
+        
+        Document data = collection.find().first();
+        
+        EditProfile dialog = new EditProfile(this, true, data);
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+        
+        loadProfileAdmin();
+    }//GEN-LAST:event_btnEditActionPerformed
 
-    private void jTextField8ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField8ActionPerformed
+    private void pagePengajuanIzinMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_pagePengajuanIzinMouseClicked
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField8ActionPerformed
+        new PengajuanIzin().setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_pagePengajuanIzinMouseClicked
+
+    private void pageDashboardMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_pageDashboardMouseClicked
+        // TODO add your handling code here:
+        new DashboardAdmin().setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_pageDashboardMouseClicked
+
+    private void pageDataKaryawanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_pageDataKaryawanMouseClicked
+        // TODO add your handling code here:
+        new DataKaryawan().setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_pageDataKaryawanMouseClicked
+
+    private void pageDataAbsensiMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_pageDataAbsensiMouseClicked
+        // TODO add your handling code here:
+        new DataAbsensi().setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_pageDataAbsensiMouseClicked
+
+    private void pageLaporanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_pageLaporanMouseClicked
+        // TODO add your handling code here:
+        new Laporan().setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_pageLaporanMouseClicked
+
+    private void pageProfileAdminMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_pageProfileAdminMouseClicked
+        // TODO add your handling code here:
+        new ProfileAdmin().setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_pageProfileAdminMouseClicked
 
     /**
      * @param args the command line arguments
@@ -338,9 +434,7 @@ public class ProfileAdmin extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JLabel jLabel10;
-    private javax.swing.JLabel jLabel11;
-    private javax.swing.JLabel jLabel12;
+    private javax.swing.JButton btnEdit;
     private javax.swing.JLabel jLabel13;
     private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel15;
@@ -349,18 +443,21 @@ public class ProfileAdmin extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel18;
     private javax.swing.JLabel jLabel19;
     private javax.swing.JLabel jLabel20;
-    private javax.swing.JLabel jLabel7;
-    private javax.swing.JLabel jLabel8;
-    private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField3;
-    private javax.swing.JTextField jTextField6;
-    private javax.swing.JTextField jTextField7;
-    private javax.swing.JTextField jTextField8;
+    private javax.swing.JLabel lblAlamat;
+    private javax.swing.JLabel lblEmail;
+    private javax.swing.JLabel lblJabatan;
+    private javax.swing.JLabel lblNama;
+    private javax.swing.JLabel lblNoHp;
+    private javax.swing.JLabel pageDashboard;
+    private javax.swing.JLabel pageDataAbsensi;
+    private javax.swing.JLabel pageDataKaryawan;
+    private javax.swing.JLabel pageLaporan;
+    private javax.swing.JLabel pagePengajuanIzin;
+    private javax.swing.JLabel pageProfileAdmin;
     // End of variables declaration//GEN-END:variables
 }
