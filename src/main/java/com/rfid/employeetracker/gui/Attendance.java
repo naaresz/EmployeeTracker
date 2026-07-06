@@ -37,6 +37,7 @@ public class Attendance extends javax.swing.JFrame {
 
         initClock(jLabel1);
         jLabel6.setText(Settings.prefs.get("LAST_STATUS", Settings.statusAbsen));
+        jLabel6.setText(Settings.prefs.get("LAST_STATUS", Settings.statusLang));
 
         //inisialisasi thread delayThread
         updateLabelWithDelay(jLabel6, "");
@@ -397,9 +398,7 @@ public class Attendance extends javax.swing.JFrame {
                     // Kirim sinyal sukses kembali ke port serial (2-Way)
                     SerialService.getInstance().write("OK\n");
                 } else {
-                    jLabel3.setText(I18nService.get("ui.label.name") + ": ");
-                    jLabel4.setText(I18nService.get("ui.label.id") + ": ");
-                    jLabel5.setText(I18nService.get("ui.label.pst") + ": ");
+                    // Hanya bersihkan foto karyawan saja sesuai permintaan (kecuali yg foto)
                     jLabel7.setIcon(null);
                     jLabel7.setText("Gambar");
                     

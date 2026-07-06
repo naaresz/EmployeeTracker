@@ -20,7 +20,7 @@ import javax.swing.SwingUtilities;
  *
  * @author LenovoIdeapad
  */
-public class KaryawanPanel extends javax.swing.JPanel {
+public class KaryawanPanel extends javax.swing.JPanel implements I18nService.I18nChangeListener {
 
     public static Karyawan KR;
 
@@ -32,6 +32,7 @@ public class KaryawanPanel extends javax.swing.JPanel {
         initComponents();
         refresAll();
         renderLang();
+        I18nService.registerListener(this);
     }
 
     /**
@@ -126,7 +127,7 @@ public class KaryawanPanel extends javax.swing.JPanel {
         lblidKaryawan.setForeground(new java.awt.Color(255, 255, 255));
         lblidKaryawan.setText(I18nService.get("ui.emp.id"));
 
-        txtJabatan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Store Manager", "Shift Leader", "Barista", "Head Chef", "Waiters" }));
+        txtJabatan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "ui.pst.sm", "ui.pst.sl", "ui.pst.br", "ui.pst.hc", "ui.pst.wt" }));
 
         lblFoto.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblFoto.setForeground(new java.awt.Color(255, 255, 255));
@@ -468,6 +469,28 @@ public class KaryawanPanel extends javax.swing.JPanel {
                     return this;
                 }
             });
+        });
+    }
+
+    @Override
+    public void onLanguageChanged() {
+        SwingUtilities.invokeLater(() -> {
+            lblUid.setText(I18nService.get("ui.emp.uid"));
+            lblidKaryawan.setText(I18nService.get("ui.emp.id"));
+            lblNama.setText(I18nService.get("ui.emp.name"));
+            lblEmail.setText(I18nService.get("ui.emp.email"));
+            lblNoHp.setText(I18nService.get("ui.emp.phone"));
+            lblJabatan.setText(I18nService.get("ui.emp.pst"));
+            lblAlamat.setText(I18nService.get("ui.emp.address"));
+            lblFoto.setText(I18nService.get("ui.emp.photo"));
+            btnFoto.setText(I18nService.get("ui.btn.choose"));
+            btnSave.setText(I18nService.get("ui.btn.save"));
+            btnUpdate.setText(I18nService.get("ui.btn.update"));
+            btnRefresh.setText(I18nService.get("ui.btn.refresh"));
+            jLabel1.setText(I18nService.get("ui.emp.header"));
+            
+            this.revalidate();
+            this.repaint();
         });
     }
 
